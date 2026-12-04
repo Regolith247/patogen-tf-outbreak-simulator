@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#020a06">
+  <meta name="description" content="PATHOGEN TF // OUTBREAK SIMULATOR. Log a transformation-pathogen case from intake through staged observations to an endpoint.">
+  <title>PATHOGEN TF // OUTBREAK SIMULATOR</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='3.2' fill='%23ff2d55'/%3E%3Cpath stroke='%2300ff88' stroke-width='1.6' fill='none' stroke-linecap='round' d='M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22M4.9 4.9l2.3 2.3M16.8 16.8l2.3 2.3M19.1 4.9l-2.3 2.3M7.2 16.8l-2.3 2.3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&amp;family=Share+Tech+Mono&amp;family=Space+Mono:ital,wght@0,400;0,700;1,400&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/outbreak.css">
+</head>
+<body>
+  <a class="skip-link" href="#intake-form">Skip to subject intake</a>
+  <div id="flash" aria-hidden="true"></div>
+
+  <div class="container">
+    <header>
+      <div class="logo-block">
+        <h1>
+          <svg class="logo-mark" viewBox="0 0 24 24" aria-hidden="true">
+            <circle cx="12" cy="12" r="3.2" fill="currentColor"></circle>
+            <path stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" d="M12 2v3.2M12 18.8V22M2 12h3.2M18.8 12H22M4.9 4.9l2.3 2.3M16.8 16.8l2.3 2.3M19.1 4.9l-2.3 2.3M7.2 16.8l-2.3 2.3"></path>
+          </svg>
+          PATHOGEN·TF
+        </h1>
+        <p class="subtitle">// OUTBREAK SIMULATOR v3.2 // CLASSIFIED //</p>
+      </div>
+      <div class="status-container">
+        <p class="status-bar">
+          SYS STATUS: <span class="live">● ONLINE</span><br>
+          ACTIVE CASES: <span id="case-count">005</span><br>
+          THREAT LEVEL: <span id="threat-level" data-tone="danger">CRITICAL</span>
+        </p>
+        <div class="header-actions">
+          <button type="button" class="btn-primary" id="session-btn">Live session</button>
+          <button type="button" class="btn-ghost" id="manual-btn">Field manual</button>
+          <button type="button" class="btn-ghost" id="mute-btn" aria-pressed="false">Sound on</button>
+        </div>
+      </div>
+    </header>
+
+    <p id="toast" role="status" aria-live="polite"></p>
+
+    <div class="main-grid">
+      <form id="intake-form" class="panel" autocomplete="off" novalidate>
+        <div class="panel-label">Subject intake</div>
+
+        <div class="field-group">
+          <label for="name">Designation (name)</label>
+          <input id="name" name="name" value="Alex" maxlength="48" required autocomplete="name">
+        </div>
+
+        <div class="grid-2">
+          <div class="field-group">
+            <label for="gender">Biological sex</label>
+            <select id="gender" name="gender">
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label for="age">Age</label>
+            <input id="age" name="age" type="number" inputmode="numeric" value="28" min="18" max="60" required>
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="race">Ethnicity (optional)</label>
+          <input id="race" name="race" maxlength="48" placeholder="Original ethnicity" aria-describedby="race-hint">
+          <p id="race-hint" class="field-hint">Steers the ancestry signal when it matches a known population. Leave it blank and the strain chooses.</p>
+        </div>
+
+        <p id="form-error" class="form-error" role="alert" hidden></p>
+
+        <button class="btn-danger" type="submit" id="infect-btn">
+          <span>☣ Initiate infection</span>
+        </button>
+      </form>
+
+      <section class="panel monitor" id="monitor" data-state="standby" aria-labelledby="monitor-label">
+        <div id="standby">
+          <div class="panel-label" id="monitor-label">Field manual</div>
+          <ol class="manual-list">
+            <li><span class="step-n">01</span><span>Designate a subject. Age on this console is 18–60. Ethnicity is optional and is actually used when you enter one.</span></li>
+            <li><span class="step-n">02</span><span>Initiate infection. The strain is pinned to a seed, so the same case link replays the same outbreak.</span></li>
+            <li><span class="step-n">03</span><span>Advance one observation at a time. Each body system you log declassifies part of the identity dossier. Earlier observations collapse — open a line if you need the file.</span></li>
+            <li><span class="step-n">04</span><span>The endpoint closes the case: a stable integration, or an unstable mutation. Copy the report or the case link from the closed file.</span></li>
+            <li><span class="step-n">05</span><span>Live session copies that link. There is no remote server. The registry below stays in this browser.</span></li>
+          </ol>
+          <p class="manual-note">Keys: Enter files intake. Enter or → advances an open case when you are not typing. Esc closes panels.</p>
+        </div>
+
+        <div id="result-panel" hidden>
+          <div class="subject-header">
+            <div>
+              <div class="kicker">// Subject infected</div>
+              <div class="subject-name" id="char-name"></div>
+              <p class="case-meta" id="case-meta"></p>
+            </div>
+            <button type="button" class="btn-ghost" id="reset-btn">↺ New subject</button>
+          </div>
+
+          <div class="progress-label">
+            <span>Transformation progress</span>
+            <span id="progress-pct">0%</span>
+          </div>
+          <div class="progress-bar" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Transformation progress">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <p class="stage-hint" id="stage-hint">Read the observation, then advance. The dossier declassifies as each system is logged.</p>
+
+          <div id="stages"></div>
+          <div class="stats-grid" id="extra-stats"></div>
+
+          <div class="dossier-panel" id="dossier-panel" hidden>
+            <div class="dossier-header">
+              <span>// Identity dossier</span>
+              <span id="dossier-completion">0% resolved</span>
+            </div>
+            <div class="dossier-grid" id="dossier-grid"></div>
+          </div>
+
+          <div id="prior"></div>
+        </div>
+      </section>
+    </div>
+
+    <h2 class="section-header">Case database // confirmed subjects</h2>
+    <p class="registry-note">PATHOGEN-TF registry &nbsp;|&nbsp; stored in this browser &nbsp;|&nbsp; reference cases stay on file when you clear the local log</p>
+    <div class="community-grid" id="community"></div>
+    <p id="archive-note" class="registry-note" hidden></p>
+  </div>
+
+  <dialog id="manual-dialog" aria-labelledby="manual-title">
+    <h2 id="manual-title">// Field manual</h2>
+    <div id="manual-dialog-body"></div>
+    <div class="dialog-actions">
+      <button type="button" id="close-manual-btn">Close</button>
+    </div>
+  </dialog>
+
+  <dialog id="session-dialog" aria-labelledby="session-title">
+    <h2 id="session-title">// Live session</h2>
+    <p id="session-blurb">A live session is a case link. Anyone who opens it replays this exact infection, stage for stage. This page does not connect to a server. Your registry stays in this browser.</p>
+    <p id="session-link-label" class="kicker">Case link</p>
+    <p id="session-link" class="session-link" aria-labelledby="session-link-label">Initiate an infection to generate a case link.</p>
+    <div class="dialog-actions">
+      <button type="button" id="copy-link-btn">Copy case link</button>
+      <button type="button" id="clear-log-btn">Clear local log</button>
+      <button type="button" id="close-session-btn">Close</button>
+    </div>
+  </dialog>
+
+  <div class="ticker-wrap" aria-hidden="true">
+    <div class="ticker-label">● LIVE FEED</div>
+    <div class="ticker-track" tabindex="0" aria-label="Outbreak ticker. Hover or focus to pause.">
+      <div class="ticker-inner" id="ticker-inner"></div>
+    </div>
+  </div>
+
+  <noscript>
+    <p style="padding:16px;font-family:sans-serif">PATHOGEN TF needs JavaScript to run the outbreak. Enable it and reload this page.</p>
+  </noscript>
+
+  <script src="js/outbreak.js"></script>
+</body>
+</html>
